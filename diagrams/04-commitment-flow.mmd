@@ -1,0 +1,12 @@
+flowchart TD
+  N[无] -->|propose/request| P[proposed]
+  P -->|accept| C[committed]
+  P -->|reject| X[declined]
+  C -->|sys.epoch| W[working]
+  W -->|deliver| D[delivered]
+  D -->|review pass| A[accepted]
+  D -->|review rework| W
+  A -->|sys.settled| S[settled]
+  W -->|escalate| B[blocked]
+  B -->|resume| R[恢复点]
+  C -->|cancel| Z[cancelled]

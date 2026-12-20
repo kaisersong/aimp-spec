@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph session["会话层 — AIMP"]
+    ID[身份 · 房间 · 线程 · Presence]
+    HITL[人类在环 · 审批卡片]
+  end
+  subgraph commitment["承诺层 — AIMP"]
+    SM["propose / accept / work / deliver / review / settle"]
+    EC[定序事件链 = 状态]
+  end
+  subgraph invocation["调用层 — A2A"]
+    T[任务句柄 · 回调]
+  end
+  subgraph tools["工具层 — MCP"]
+    M[工具 · 数据连接器]
+  end
+  session --> commitment
+  commitment --> invocation
+  invocation --> tools

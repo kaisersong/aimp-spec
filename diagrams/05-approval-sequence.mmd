@@ -1,0 +1,32 @@
+sequenceDiagram
+  participant Agent
+  participant Gateway as 网关
+  participant Human as 人类
+  participant Tool as MCP/工具
+  Agent->>Gateway: 动作意图
+  Gateway->>Gateway: 先分流：按 profile 与 §9.2 判定执行路径
+  alt Core-L2 域内可撤销 read/write/execute（非 §9.2）
+    Gateway->>Gateway: 验 §14.1 根令牌、当前 epoch、权限与撤销；不产生有效 approve
+    Gateway->>Gateway: effect.register（registered），绑定稳定 effect_id / 外部幂等键（§11）
+    Gateway->>Gateway: 同一提交：当前资格、适用额度/次数核对与消费 + effect.update 进入 executing
+    Gateway->>Tool: 调用（携带根令牌，复用外部幂等键）
+    Tool-->>Gateway: 结果 / 副作用回执
+    Gateway->>Agent: progress / deliver（按情形）
+  else Core-L2 遇 §9.2 动作（不具备 L3）
+    Gateway-->>Agent: 不执行 — mandatory escalate，交人在协议外处理并留痕（§17.4）
+  else L3：§9.2 或须审批动作
+    Gateway->>Gateway: 构造审批对象 A + 哈希
+    Gateway->>Human: 审批卡片（必渲染字段）
+    Note over Human: 聊天输入 approved / 同意 无效
+    Human->>Gateway: approve（source_level=principal，object_hash=hash(A)）
+    Gateway->>Gateway: 验签、exp、请求绑定、哈希与 schema 版本（批准尚未消费）
+    alt 哈希与执行对象不一致或对象被替换
+      Gateway-->>Agent: 拒绝 — 批准未消费，须重新审批
+    else 哈希一致
+      Gateway->>Gateway: effect.register（registered）
+      Gateway->>Gateway: 同一提交（§11）：所需 approve 原子单次消费 + 令牌/额度/次数核对 + effect.update 进入 executing
+      Gateway->>Tool: 执行端重验令牌/批准/时间/撤销/配额后调用（携带能力令牌）
+      Tool-->>Gateway: 结果 / 副作用回执
+      Gateway->>Agent: progress / deliver（按情形）
+    end
+  end

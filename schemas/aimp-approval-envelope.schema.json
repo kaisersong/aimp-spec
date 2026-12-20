@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/aimp/v3.3/draft/aimp-approval-envelope.schema.json",
+  "title": "AIMP v3.3 approval envelopes and approval object (DRAFT)",
+  "description": "Draft JSON Schema for the AIMP v3.3 approval flow: approval object A, approval-request envelope (aimp.approval-request@1) and approve envelope (aimp.approve@1). Derived from AIMP design specification v3.3 sections 7.2, 7.4, 7.5, 7.6.3, 8.2 and 13, and from the approval projection in schemas/aimp-v3.1-schemas.json. Status: design draft, not a conformance artifact. JSON Schema can only check structure; hash equality (normalized_hash == SHA-256(UTF8(\"AIMP/1/approval\") || 0x00 || JCS(A)), object_hash == normalized_hash), signature verification, target_event binding to the sequenced approval-request, atomic single consumption, expiry judged by sequencer receive time, producer legitimacy (section 13.7) and L3 materials must be checked by the implementation.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/approval_object"
+    },
+    {
+      "$ref": "#/$defs/approval_request_envelope"
+    },
+    {
+      "$ref": "#/$defs/approve_envelope"
+    }
+  ],
+  "$defs": {
+    "sha256_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rfc3339_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$",
+      "description": "UTC time in RFC 3339 Z form."
+    },
+    "participant": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Participant address (e.g. agent://, human://, system://) or room/domain scope identifier."
+    },
+    "target_event_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "hash"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash": {
+          "$ref": "#/$defs/sha256_hex",
+          "description": "Intent hash of the referenced event."
+        }
+      }
+    },
+    "source_level": {
+      "enum": [
+        "principal",
+        "peer",
+        "environment"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential"
+      ]
+    },
+    "action_type": {
+      "enum": [
+        "read",
+        "write",
+        "execute",
+        "send",
+        "pay"
+      ]
+    },
+    "irreversibility": {
+      "enum": [
+        "reversible",
+        "costly-reversible",
+        "irreversible"
+      ]
+    },
+    "amount": {
+      "description": "\"none\" or a decimal-string amount plus ISO 4217 currency. Never a float.",
+      "anyOf": [
+        {
+          "const": "none"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "properties": {
+            "amount": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      ]
+    },
+    "artifact_ref": {
+      "type": "object",
+      "description": "Versioned artifact reference. The inherited v3.1 approval projection leaves artifact items unconstrained; the example in section 7.6.3 uses ref, version, sha256.",
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "media_type": {
+          "type": "string"
+        }
+      }
+    },
+    "capability_token": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "chain_head": {
+          "$ref": "#/$defs/sha256_hex"
+        },
+        "inline": {
+          "type": "object"
+        }
+      }
+    },
+    "intent_origin": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "content_hash"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_hash": {
+            "$ref": "#/$defs/sha256_hex"
+          }
+        }
+      }
+    },
+    "approval_object": {
+      "title": "Approval object A",
+      "description": "The normalized object whose hash is approved: approval object = displayed object = executed object. Hash input: UTF8(\"AIMP/1/approval\") || 0x00 || JCS(A). Expanded targets and constraints must be complete; targets must not be hidden through extra fields.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_ref",
+        "action_type",
+        "target",
+        "amount",
+        "irreversibility",
+        "artifacts",
+        "payload",
+        "constraints"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Trusted, version-pinned schema, e.g. aimp.approval-object@1."
+        },
+        "task_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action_type": {
+          "$ref": "#/$defs/action_type"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "amount": {
+          "$ref": "#/$defs/amount"
+        },
+        "irreversibility": {
+          "$ref": "#/$defs/irreversibility"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact_ref"
+          }
+        },
+        "payload": {
+          "type": "object",
+          "description": "Action-specific content (e.g. mail subject and recipients). Fields affecting external side effects must be in the trusted schema's must-render set."
+        },
+        "constraints": {
+          "type": "object",
+          "description": "Constraints that affect object, content, cost or authorization (defaults, alias expansion, redirects)."
+        }
+      }
+    },
+    "approval_request_payload": {
+      "title": "aimp.approval-request@1 payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "must_understand",
+        "action_type",
+        "target",
+        "amount",
+        "irreversibility",
+        "normalized_hash",
+        "exp",
+        "schema_version",
+        "approval_object"
+      ],
+      "properties": {
+        "kind": {
+          "const": "aimp.approval-request@1"
+        },
+        "must_understand": {
+          "const": true
+        },
+        "action_type": {
+          "$ref": "#/$defs/action_type"
+        },
+        "target": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "amount": {
+          "$ref": "#/$defs/amount"
+        },
+        "irreversibility": {
+          "$ref": "#/$defs/irreversibility"
+        },
+        "normalized_hash": {
+          "$ref": "#/$defs/sha256_hex",
+          "description": "Must recompute to the hash of approval_object A; placeholder values in spec examples are illustrative only."
+        },
+        "exp": {
+          "$ref": "#/$defs/rfc3339_utc",
+          "description": "Absolute expiry; cannot be paused; expired objects are marked and regenerated, old confirmations do not auto-renew."
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval_object": {
+          "$ref": "#/$defs/approval_object"
+        },
+        "body_segments": {
+          "type": "array",
+          "description": "Optional common extension for per-segment source annotation of mixed sources."
+        }
+      },
+      "description": "Closed field set per the registered payload version; extra side-effect object fields must not be ignored. body_segments is the only optional common extension."
+    },
+    "approve_payload": {
+      "title": "aimp.approve@1 payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "must_understand",
+        "mode",
+        "object_hash",
+        "schema_version"
+      ],
+      "properties": {
+        "kind": {
+          "const": "aimp.approve@1"
+        },
+        "must_understand": {
+          "const": true
+        },
+        "mode": {
+          "enum": [
+            "interactive",
+            "standing"
+          ]
+        },
+        "object_hash": {
+          "$ref": "#/$defs/sha256_hex",
+          "description": "Must equal the normalized_hash of the sequenced approval-request (same object A)."
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required when mode is standing."
+        },
+        "body_segments": {
+          "type": "array"
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "standing"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "token_id"
+        ]
+      }
+    },
+    "envelope_common": {
+      "type": "object",
+      "required": [
+        "aimp",
+        "id",
+        "thread_id",
+        "task_ref",
+        "from",
+        "to",
+        "audience",
+        "exp",
+        "key_id",
+        "act",
+        "source_level",
+        "body",
+        "target_event",
+        "payload",
+        "sig"
+      ],
+      "properties": {
+        "aimp": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Globally unique, unpredictable (random >= 128 bits)."
+        },
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "room_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_event": {
+          "$ref": "#/$defs/target_event_ref"
+        },
+        "from": {
+          "$ref": "#/$defs/participant"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/participant"
+          }
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/participant"
+          }
+        },
+        "audience": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/participant"
+          },
+          "description": "At L3, approve / standing release must explicitly list the sequencer and the gateways/executors that verify effect and consume permission."
+        },
+        "exp": {
+          "$ref": "#/$defs/rfc3339_utc",
+          "description": "Signature expiry judged by sequencer receive time; should be at most 5 minutes."
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reply_to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ts": {
+          "$ref": "#/$defs/rfc3339_utc",
+          "description": "Sender time, display only."
+        },
+        "source_level": {
+          "$ref": "#/$defs/source_level"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "body": {
+          "type": "string",
+          "description": "Human-readable body. Body text never carries approval effect."
+        },
+        "locale": {
+          "type": "string"
+        },
+        "capability_token": {
+          "$ref": "#/$defs/capability_token",
+          "description": "Required for L3 execution materials (omitted in the spec's illustrative example)."
+        },
+        "intent_origin": {
+          "$ref": "#/$defs/intent_origin",
+          "description": "Required at L3 (omitted in the spec's illustrative example)."
+        },
+        "sig": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sender signature over the sender-intent projection."
+        },
+        "sequencing": {
+          "type": "object",
+          "description": "Appended by the sequencer; never written by the sender."
+        }
+      }
+    },
+    "approval_request_envelope": {
+      "title": "approval-request envelope",
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope_common"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "act": {
+              "const": "approval-request"
+            },
+            "payload": {
+              "$ref": "#/$defs/approval_request_payload"
+            }
+          }
+        }
+      ]
+    },
+    "approve_envelope": {
+      "title": "approve envelope",
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope_common"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "act": {
+              "const": "approve"
+            },
+            "payload": {
+              "$ref": "#/$defs/approve_payload"
+            },
+            "target_event": {
+              "description": "Must reference the id and intent hash of the sequenced approval-request event; must not rebind to a draft deliver, chat message or unsequenced material.",
+              "$ref": "#/$defs/target_event_ref"
+            },
+            "source_level": {
+              "description": "An approve produced by agent inference and marked peer is invalid; only legitimate producers (section 13.7) or a gateway with standing authorization may produce an effective approve.",
+              "$ref": "#/$defs/source_level"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Discussion: act=chat/inform
+  Discussion --> Discussion: 继续讨论
+  note right of Discussion: 无义务 / 无审批效力 / 仅证据
+  [*] --> Proposed: request/propose/delegate
+  Proposed --> Committed: accept（principal 生效）
+  Proposed --> Declined: reject
+  Committed --> Working: sys.epoch
+  Working --> Delivered: deliver
+  Delivered --> Accepted: review pass
+  Accepted --> Settled: sys.settled

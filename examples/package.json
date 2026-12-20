@@ -1,0 +1,13 @@
+{
+  "name": "aimp-examples",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "demo": "node --experimental-strip-types src/demo.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

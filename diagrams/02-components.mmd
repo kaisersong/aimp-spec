@@ -1,0 +1,11 @@
+flowchart LR
+  H[人类 principal] -->|可信客户端控制| C[AIMP 客户端 / 网关]
+  A1[Agent A] --> G[AIMP 网关 / 定序者]
+  A2[Agent B] --> G
+  C --> G
+  G --> EC[(事件链)]
+  G -->|审批卡片| H
+  A1 --> MCP[MCP 工具]
+  A2 --> A2A[A2A 任务运行时]
+  MCP -.->|令牌校验| G
+  A2A -.->|状态作观察回写| G

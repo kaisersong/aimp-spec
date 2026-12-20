@@ -1,0 +1,7 @@
+flowchart LR
+  M[模型：Claude / Grok / …] -->|文本或 tool_use JSON| AD[AIMP 适配器]
+  AD -->|候选信封 source_level=peer| GW[网关]
+  GW -->|校验 · 角色 · 令牌 · 审批| EF[效力 / 状态]
+  GW -->|MCP 调用 + 令牌| MCP[工具]
+  GW -->|A2A 句柄| A2A[任务运行时]
+  A2A -->|状态观察| AD

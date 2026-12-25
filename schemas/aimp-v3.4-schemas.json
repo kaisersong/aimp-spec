@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aimp.space/schemas/aimp-v3.4-schemas.json",
+  "title": "AIMP v3.4 normative schema extensions: deliver.caveats[] (§10.5), contact card model_lineage (§5.3), and session contract lineage_policy (§5.5 Option A)",
+  "$defs": {
+    "deliver_caveat_type": {
+      "type": "string",
+      "enum": [
+        "incomplete",
+        "overreach",
+        "substitution",
+        "ambiguity_resolution"
+      ]
+    },
+    "deliver_caveat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "delta"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "clause_ref"
+          ]
+        },
+        {
+          "required": [
+            "effect_ref"
+          ]
+        }
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/deliver_caveat_type"
+        },
+        "clause_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "effect_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delta": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "minProperties": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "deliver_payload": {
+      "type": "object",
+      "required": [
+        "draft",
+        "caveats"
+      ],
+      "properties": {
+        "draft": {
+          "type": "boolean"
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deliver_caveat"
+          }
+        },
+        "approval_object": {
+          "type": "object"
+        }
+      }
+    },
+    "model_lineage": {
+      "type": "object",
+      "description": "Optional self-declared underlying model family and weight lineage on a contact card (§5.3). Non-verified; undeclared is treated as unknown and non-diverse.",
+      "additionalProperties": false,
+      "required": [
+        "model_family"
+      ],
+      "properties": {
+        "model_family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shared_weights_multi_instance": {
+          "type": "boolean"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "lineage_policy": {
+      "type": "object",
+      "description": "Optional session contract lineage diversity policy (Option A, §5.5 / §10.5) for adjudicative sessions.",
+      "additionalProperties": false,
+      "properties": {
+        "require_resolver_distinct_from_parties": {
+          "type": "boolean",
+          "default": false
+        },
+        "require_members_distinct": {
+          "type": "boolean",
+          "default": false
+        },
+        "undeclared_handling": {
+          "const": "unknown_non_diverse"
+        }
+      }
+    }
+  }
+}

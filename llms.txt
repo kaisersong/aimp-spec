@@ -2,11 +2,12 @@
 
 > AIMP (Agent Intent Messaging Protocol) is a collaboration protocol for the agent era. It uses instant-messaging (IM) sessions as the top layer and embeds a progressively structured intent core inside each message envelope, so humans and agents, and agents with agents, can negotiate, delegate, deliver, and accept work in one shared conversation space. AIMP defines the collaboration layer inside a trust domain; opaque gateways connect trust domains.
 
-Standalone AIMP v3.3 open-source specification package. Source: AIMP design specification v3.3 (Chinese), a design proposal, not a production-certified specification. Do not treat anything here as a conformance claim.
+Standalone AIMP v3.4 open-source specification package. Source: AIMP design specification v3.4 (Chinese; v3.3 base + 2026-12-24 heterogeneous review 9 revisions including §19 Rhythm Layer, `deliver.caveats[]` 4-enum schema, and optional Model Lineage Policy), a design proposal, not a production-certified specification. Do not treat anything here as a conformance claim.
 
 ## Read first
 
-- [AIMP design specification v3.3](aimp-design-spec-v3.3.md): full normative text (Chinese), based on the complete v3.2 text plus implementer clarifications. v3.3 does not lower any v3.2 security boundary.
+- [AIMP design specification v3.4](aimp-design-spec-v3.4.md): **current** full normative text (Chinese), built on v3.3 plus §19 Rhythm Layer, `deliver.caveats[]` 4-enum machine schema, and Model Lineage Policy (Option A). Previous [v3.3](aimp-design-spec-v3.3.md) retained for reference.
+- [2026-12-24 Heterogeneous Review Report](review/aimp-v31-openai-review-20261224.md): disposition of the 9 revisions merged into v3.4.
 - [Schemas](schemas/): inherited from v3.2: signature-projection schemas (aimp-v3.1-schemas.json), test vectors, handshake schemas, contract templates (Core-L2, Sandbox), example policy.
 - [Examples](examples/): illustrative TypeScript implementation of a Core-L2 oriented subset (envelope validation, discussion vs task projection, approval-card gate, model/MCP/A2A adapters). Signatures are stubs (SIG: + intent-hash prefix), NOT real Ed25519 / RFC 8785 verification.
 - [schemas/aimp-approval-envelope.schema.json](schemas/aimp-approval-envelope.schema.json): draft JSON Schema (2020-12) for the approval object A, the approval-request envelope and the approve envelope.

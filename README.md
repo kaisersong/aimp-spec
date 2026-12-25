@@ -16,9 +16,9 @@
 | Path | Description |
 |---|---|
 | `llms.txt` | Machine-readable index and agent consumption rules for AIMP v3.4 |
-| `aimp-design-spec-v3.4.md` | **Current** full normative AIMP v3.4 design specification (Chinese, v3.3 base + 2026-12-24 heterogeneous review 9 revisions) |
+| `aimp-design-spec-v3.4.md` / `.html` | **Current** full normative AIMP v3.4 design specification & standalone HTML (Chinese, v3.3 base + 2026-12-24 heterogeneous review 9 revisions) |
 | `aimp-design-spec-v3.3.md` / `.html` | Previous v3.3 baseline (retained for diff/reference) |
-| `schemas/` | JSON Schemas, test vectors, handshake schemas, contract templates, and `aimp-approval-envelope.schema.json` (draft 2020-12) |
+| `schemas/` | JSON Schemas (`aimp-v3.4-schemas.json` for `deliver.caveats[]` & `model_lineage`/`lineage_policy`, handshake schemas, test vectors, contract templates, and `aimp-approval-envelope.schema.json`, draft 2020-12) |
 | `diagrams/` | Architecture, discussion-vs-task, commitment-flow, approval-card sequence, and adapter diagrams (`.mmd` + `.png`) |
 | `examples/` | Core-L2 TypeScript reference examples and unit tests (`stub` signatures; experimental) |
 | `review/` | Redacted adversarial review summaries (`REVIEW-SUMMARY.md`, `aimp-v31-openai-review-20261224.md`) |

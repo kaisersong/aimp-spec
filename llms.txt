@@ -112,6 +112,14 @@ Relaying through an agent never upgrades the source level. A principal label mus
 
 External actions must first submit effect.register, then effect.update entering executing, reusing a stable effect_id / external idempotency key. A logical action is bound to (task_ref, logical_action, clause_version); retries and takeovers must not create a second token. executing -> completed requires a trusted external success receipt, not the executor's bare self-report. If the result cannot be verified and the external system is not idempotent, automatic retry is forbidden.
 
+## Attachment and cross-instance outbound security (section 14.5, 0.7.0 hardening)
+
+- L2 permits ONLY inline attachments (`inline_attachments`), and the total decoded size of all inline attachments in one message MUST be <= 256 KiB (262,144 bytes). Oversized, hash-mismatched or invalid attachments MUST be rejected and MUST NOT be downgraded to external links.
+- Receivers MUST NOT automatically fetch, prefetch or preview any external URL supplied by a remote peer (in body, attachment metadata or payload), including redirects.
+- Inbound attachment filenames are untrusted and MUST be sanitized to a single safe basename before any filesystem use: `../`, `..\`, absolute and UNC paths, NUL bytes, control and bidi characters, path separators, Windows reserved device names (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9) and overly long names (truncate safely, preserve extension). A filename MUST NOT determine the storage path, extension or executable bit.
+- Cross-instance / cross-group outbound forwarding MUST strictly allowlist only `text`, attachments (per the L2 rule above) and `mention`. `tool_call`, `tool_result` and private threads (including ids, history and context) MUST NOT leak outbound.
+- Implementations MUST support blocking by remote author identity. Messages from a blocked remote author MUST NOT be delivered to the local agent and MUST NOT trigger auto-replies or outbound forwarding; blocking and unblocking are local-owner actions and are recorded.
+
 ## Model adapters (section 17.8)
 
 Models only propose candidates; the adapter/gateway decides effect. Claude, Grok, or other LLM runtimes are not AIMP sequencers and not approval producers. Model output is mapped to candidate AIMP envelopes with default source_level: peer; schema, role matrix, and allowed act/kind are checked; if effect-bearing and policy requires, an approval card is generated and a principal-channel approve is awaited; capability tokens are checked before MCP tool calls. A2A and MCP must not become a second commitment state machine.

@@ -598,6 +598,22 @@
               "type": "boolean"
             }
           }
+        },
+        "lineage_policy": {
+          "type": "object",
+          "description": "Optional v3.4 lineage diversity policy (Option A, §5.5 / §10.5) for adjudicative sessions.",
+          "additionalProperties": false,
+          "properties": {
+            "require_resolver_distinct_from_parties": {
+              "type": "boolean"
+            },
+            "require_members_distinct": {
+              "type": "boolean"
+            },
+            "undeclared_handling": {
+              "const": "unknown_non_diverse"
+            }
+          }
         }
       }
     },
